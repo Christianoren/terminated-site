@@ -265,6 +265,25 @@ a.hud-btn {
   85% { transform: translateX(-7px); clip-path: inset(10% 0 80% 0); }
 }
 
+/* pinned to the bottom of the opening screen */
+.beat-hero {
+  position: relative;
+}
+.beat-hero > .byline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7vh;
+  max-width: none;
+}
+.byline {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
 .lede {
   margin: 28px auto 0;
   font-size: clamp(14px, 1.6vw, 17px);
@@ -382,6 +401,14 @@ a.hud-btn {
 .btn-primary {
   border-color: rgba(180, 127, 227, 0.6);
 }
+.credit {
+  margin: 48px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .video-frame {
   scroll-margin-top: 12vh;
   width: min(960px, 100%);
