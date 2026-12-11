@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createCoworkerScreen, createSignTexture } from "./screen.js";
+import { createSignTexture } from "./screen.js";
 import { windowVertex, windowFragment } from "./shaders.js";
 import { buildRacks } from "./racks.js";
 
@@ -127,30 +127,6 @@ export function buildOffice(scene, { heroTexture, heroAspect, eyeTexture, eyeAsp
   eyeLight.position.set(EYE_MONITOR.x, EYE_MONITOR.y, EYE_MONITOR.z + 0.5);
   scene.add(eyeLight);
 
-  // Dana, Priya, Alvarez: status panels bolted to rack fronts. Still online.
-  const statusPanels = [
-    ["portrait_dana.png", -1, -4.6],
-    ["portrait_priya.png", 1, -2.2],
-    ["portrait_alvarez.png", -1, 3.4],
-  ].map(([portrait, side, nearZ]) => {
-    const at = racks.rackFront(side, nearZ);
-    const g = new THREE.Group();
-    g.position.set(at.x - side * 0.03, 1.5, at.z);
-    g.rotation.y = at.rotY;
-    const frame = box(0.4, 0.27, 0.04, mat.plastic);
-    const panel = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.36, 0.225),
-      new THREE.MeshBasicMaterial({ map: createCoworkerScreen(portrait), toneMapped: false }),
-    );
-    panel.position.z = 0.021;
-    g.add(frame, panel);
-    scene.add(g);
-    const l = new THREE.PointLight(0x9fc7b0, 0.5, 1.6, 2);
-    l.position.set(at.x - side * 0.35, 1.5, at.z);
-    scene.add(l);
-    return l;
-  });
-
   // --- lights --------------------------------------------------------------
   const hemi = new THREE.HemisphereLight(0x27304a, 0x0a0a0e, 0.9);
   scene.add(hemi);
@@ -231,7 +207,6 @@ export function buildOffice(scene, { heroTexture, heroAspect, eyeTexture, eyeAsp
 
     heroLight.intensity = 2.2 + Math.sin(time * 9.1) * 0.08 + (rand() < 0.01 ? -1.2 : 0);
     eyeLight.intensity = 1.2 + 0.35 * Math.sin(time * (Math.PI / 1.1));
-    statusPanels.forEach((l, i) => (l.intensity = 0.45 + 0.1 * Math.sin(time * 1.3 + i * 2)));
     racks.update(time);
 
     // dust drift

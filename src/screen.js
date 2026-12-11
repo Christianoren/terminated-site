@@ -289,48 +289,6 @@ export function createEyeScreen() {
   return { texture, draw, aspect: w / h };
 }
 
-// Coworker screens: their portrait, a green dot. Nothing else.
-export function createCoworkerScreen(portrait) {
-  const w = 512;
-  const h = 320;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-
-  function paint(img) {
-    ctx.fillStyle = "#121214";
-    ctx.fillRect(0, 0, w, h);
-    if (img) {
-      const s = 170;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(w / 2, h / 2 - 6, s / 2, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(img, w / 2 - s / 2, h / 2 - 6 - s / 2, s, s);
-      ctx.restore();
-    }
-    ctx.fillStyle = "#121214";
-    ctx.beginPath();
-    ctx.arc(w / 2 + 58, h / 2 + 54, 17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#5fd38a";
-    ctx.beginPath();
-    ctx.arc(w / 2 + 58, h / 2 + 54, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(0,0,0,0.25)";
-    for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, w, 1);
-    texture.needsUpdate = true;
-  }
-
-  paint(null);
-  const img = loadImage(portrait);
-  img.onload = () => paint(img);
-  return texture;
-}
-
 export function createSignTexture(text, color) {
   const canvas = document.createElement("canvas");
   canvas.width = 256;

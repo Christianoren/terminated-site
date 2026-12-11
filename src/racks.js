@@ -265,16 +265,6 @@ export function buildRacks(scene, { lowPower, rand, mat }) {
     }
   }
 
-  // a front-row rack near the end of the aisle, for mounting things on
-  function rackFront(side, nearZ) {
-    let best = null;
-    for (const r of racks) {
-      if (r.row !== 0 || r.side !== side) continue;
-      if (!best || Math.abs(r.z - nearZ) < Math.abs(best.z - nearZ)) best = r;
-    }
-    return { x: side * (AISLE_HALF + 0.01), z: best.z, rotY: -side * (Math.PI / 2) };
-  }
-
   function update(time) {
     ledMat.uniforms.uTime.value = time;
     spill.forEach((l, i) => (l.intensity = 0.8 + 0.2 * Math.sin(time * (1.7 + i * 0.3) + i)));
@@ -285,5 +275,5 @@ export function buildRacks(scene, { lowPower, rand, mat }) {
     ledMat.uniforms.uScale.value = heightPx / (2 * Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2)) * 1.0;
   }
 
-  return { update, rackFront, setPixelScale };
+  return { update, setPixelScale };
 }

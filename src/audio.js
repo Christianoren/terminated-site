@@ -58,7 +58,7 @@ export function createAmbience() {
     rainFilter.type = "lowpass";
     rainFilter.frequency.value = 1400;
     const rainGain = ctx.createGain();
-    rainGain.gain.value = 0.05;
+    rainGain.gain.value = 0.02;
     rain.connect(rainFilter).connect(rainGain).connect(master);
     rain.start();
 
@@ -102,7 +102,7 @@ export function createAmbience() {
     const g = ctx.createGain();
     const t = ctx.currentTime + 0.6;
     g.gain.setValueAtTime(0, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(0.5, t + 0.15);
+    g.gain.linearRampToValueAtTime(0.25, t + 0.15);
     g.gain.exponentialRampToValueAtTime(0.001, t + 4.5);
     src.connect(lp).connect(g).connect(master);
     src.start();
