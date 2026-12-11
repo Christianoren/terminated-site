@@ -35,7 +35,7 @@ const lookCurve = new THREE.CatmullRomCurve3(STOPS.map((s) => new THREE.Vector3(
 // --- renderer --------------------------------------------------------------
 const canvas = document.getElementById("scene");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPower ? 1.25 : 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPower ? 1 : 1.75));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
@@ -260,6 +260,35 @@ function frame() {
 }
 
 requestAnimationFrame(frame);
+
+if (new URLSearchParams(location.search).has("debug")) {
+  const out = document.createElement("pre");
+  out.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99;margin:0;font:11px monospace;color:#0f0;background:#000c;padding:6px;pointer-events:none;white-space:pre-wrap;max-width:94vw";
+  document.body.append(out);
+  const errors = [];
+  addEventListener("error", (e) => errors.push(e.message));
+  addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+  canvas.addEventListener("webglcontextlost", () => errors.push("webgl context lost"));
+  let frames = 0;
+  let last = performance.now();
+  (function count() {
+    frames++;
+    requestAnimationFrame(count);
+  })();
+  setInterval(() => {
+    const now = performance.now();
+    const fps = Math.round((frames * 1000) / (now - last));
+    frames = 0;
+    last = now;
+    out.textContent = [
+      `fps ${fps}  lowPower ${lowPower}  dpr ${devicePixelRatio}`,
+      `scrollY ${Math.round(scrollY)}  innerH ${innerHeight}  docH ${document.documentElement.scrollHeight}`,
+      `progress ${progress.toFixed(2)}  smooth ${progressSmooth.toFixed(2)}  stage ${stage}`,
+      navigator.userAgent,
+      ...errors.slice(-4),
+    ].join("\n");
+  }, 500);
+}
 
 // boot overlay out once the first frames are in
 const bar = document.querySelector(".boot-bar i");

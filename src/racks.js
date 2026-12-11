@@ -256,7 +256,7 @@ export function buildRacks(scene, { lowPower, rand, mat }) {
 
   // faint LED spill on the floor of the aisle
   const spill = [];
-  for (let z = 14; z > -12; z -= 6.5) {
+  for (let z = 14; z > -12 && !lowPower; z -= 6.5) {
     for (const side of [-1, 1]) {
       const l = new THREE.PointLight(side < 0 ? 0x4fa877 : 0x8a62b3, 0.9, 3.2, 2);
       l.position.set(side * (AISLE_HALF - 0.15), 1.1, z + side * 1.5);
