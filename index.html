@@ -23,7 +23,11 @@
 
     <header class="hud">
       <span class="hud-left">CORVALE // FLOOR 7</span>
-      <button id="sound-toggle" class="hud-btn" type="button" aria-pressed="false">[ SOUND: OFF ]</button>
+      <nav class="hud-nav">
+        <a class="hud-btn hud-wishlist" href="https://store.steampowered.com/" target="_blank" rel="noopener" data-placeholder="steam">[ WISHLIST ]</a>
+        <a class="hud-btn" href="#trailer">[ TRAILER ]</a>
+        <button id="sound-toggle" class="hud-btn" type="button" aria-pressed="false">[ SOUND: OFF ]</button>
+      </nav>
     </header>
 
     <div class="rail" aria-hidden="true"><i id="rail-fill"></i></div>
@@ -50,12 +54,12 @@
         <p class="eyebrow">Slow-Burn Desktop Horror</p>
         <h2 class="cta-title">Wishlist on Steam Now</h2>
         <div class="cta-links">
-          <a class="btn btn-primary" href="https://store.steampowered.com/" data-placeholder="steam">
+          <a class="btn btn-primary" href="https://store.steampowered.com/" target="_blank" rel="noopener" data-placeholder="steam">
             <img src="/icons/steam.png" alt="" />
             Wishlist on Steam
           </a>
         </div>
-        <div class="video-frame">
+        <div class="video-frame" id="trailer">
           <iframe
             src="https://www.youtube.com/embed/REPLACE_WITH_VIDEO_ID"
             title="TERMINATED trailer"

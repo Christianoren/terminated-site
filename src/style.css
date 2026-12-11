@@ -120,6 +120,16 @@ body.hijacked * {
   cursor: pointer;
   transition: color 0.2s;
 }
+.hud-nav {
+  display: flex;
+  gap: clamp(14px, 2.4vw, 28px);
+}
+a.hud-btn {
+  text-decoration: none;
+}
+.hud-wishlist {
+  color: var(--ink-soft);
+}
 .hud-btn:hover,
 .hud-btn[aria-pressed="true"] {
   color: var(--ai-accent);
@@ -373,6 +383,7 @@ body.hijacked * {
   border-color: rgba(180, 127, 227, 0.6);
 }
 .video-frame {
+  scroll-margin-top: 12vh;
   width: min(960px, 100%);
   aspect-ratio: 16 / 9;
   border: 1px solid var(--line);
@@ -413,8 +424,12 @@ body.hijacked #ghost-cursor {
 }
 
 @media (max-width: 640px) {
+  /* room for the shortcuts */
   .hud-left {
-    max-width: 60vw;
+    display: none;
+  }
+  .hud {
+    justify-content: flex-end;
   }
   .beat-right {
     align-items: flex-start;
