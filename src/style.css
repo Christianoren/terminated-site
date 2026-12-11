@@ -409,6 +409,24 @@ a.hud-btn {
   color: var(--muted);
 }
 
+.contact {
+  margin: 12px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.contact a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  pointer-events: auto;
+  transition: color 0.2s, border-color 0.2s;
+}
+.contact a:hover {
+  color: var(--ai-accent);
+  border-color: var(--ai-accent);
+}
+
 .video-frame {
   scroll-margin-top: 12vh;
   width: min(960px, 100%);
