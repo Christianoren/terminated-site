@@ -1,13 +1,14 @@
-/* Palette ported from TERMINATED/Assets/UI/Styles/Tokens.uss — same tokens the
-   game itself uses, so the site reads as the same object, not a re-skin. */
+/* Same Tokens.uss palette as the game, pushed darker. */
 :root {
-  --bg: #17181a;
-  --surface: #1e2023;
+  --bg: #050506;
+  --surface: #0f1012;
   --ink: #eae7de;
   --ink-soft: #b8b4a8;
   --muted: #8a877c;
   --line: #34373a;
   --ai-accent: #b47fe3;
+  --alert: #e3524a;
+  --online: #5fd38a;
 
   --mono: "Share Tech Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -16,334 +17,457 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  background: var(--bg);
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   margin: 0;
-  padding: 0;
-  width: 100%;
   background: var(--bg);
   color: var(--ink);
+  font-family: var(--mono);
+  overflow-x: hidden;
 }
 
-#app {
-  width: 100%;
+body.hijacked,
+body.hijacked * {
+  cursor: none !important;
 }
 
-#hero {
-  position: relative;
-  width: 100%;
-  height: 100svh;
-  background: radial-gradient(ellipse at 50% 55%, #1f1a24 0%, var(--bg) 62%, #000 100%);
-  overflow: hidden;
-}
-
-#hero-canvas {
-  position: absolute;
+#scene {
+  position: fixed;
   inset: 0;
-}
-
-#hero-canvas canvas {
-  display: block;
   width: 100%;
   height: 100%;
+  display: block;
+  z-index: 0;
 }
 
-.corner-link {
-  position: absolute;
-  bottom: clamp(28px, 10vh, 100px);
-  display: inline-flex;
+/* ---- boot overlay -------------------------------------------------------- */
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  transition: opacity 1.4s ease 0.2s;
+}
+#boot.done {
+  opacity: 0;
+  pointer-events: none;
+}
+.boot-line {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.boot-dots::after {
+  content: "";
+  animation: dots 1.2s steps(4) infinite;
+}
+@keyframes dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75% { content: "..."; }
+}
+.boot-bar {
+  height: 2px;
+  background: #16171a;
+  overflow: hidden;
+}
+.boot-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ai-accent);
+  box-shadow: 0 0 12px var(--ai-accent);
+  transition: width 0.4s ease;
+}
+
+/* ---- HUD ----------------------------------------------------------------- */
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  color: var(--ink-soft);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 11px 18px;
-  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  padding: 18px clamp(16px, 4vw, 40px);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.hud-btn {
+  pointer-events: auto;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.hud-btn:hover,
+.hud-btn[aria-pressed="true"] {
+  color: var(--ai-accent);
 }
 
-.corner-link:hover {
-  border-color: var(--ai-accent);
-  color: var(--ink);
-  transform: translateY(-1px);
+.rail {
+  position: fixed;
+  z-index: 20;
+  right: clamp(10px, 2vw, 22px);
+  top: 50%;
+  height: 34vh;
+  width: 1px;
+  transform: translateY(-50%);
+  background: rgba(234, 231, 222, 0.12);
 }
-
-.corner-link-icon {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  opacity: 0.85;
-}
-
-.corner-link-left {
-  left: clamp(28px, 12vw, 220px);
-}
-
-.corner-link-right {
-  right: clamp(28px, 12vw, 220px);
-}
-
-@media (max-width: 640px) {
-  .corner-link {
-    font-size: 11px;
-    padding: 9px 14px;
-    gap: 8px;
-  }
-  .corner-link-icon {
-    width: 13px;
-    height: 13px;
-  }
-  .corner-link-left {
-    left: 14px;
-  }
-  .corner-link-right {
-    right: 14px;
-  }
-  /* The 10vh gap that works on desktop leaves no room on a short phone
-     viewport before colliding with the scroll hint below it — pull both
-     closer to the edges instead, stacked rather than overlapping. */
-  .corner-link {
-    bottom: 18px;
-  }
-  .scroll-hint {
-    bottom: 92px;
-  }
-}
-
-.scroll-hint {
+.rail i {
   position: absolute;
-  left: 50%;
-  bottom: 28px;
-  transform: translateX(-50%);
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 0;
+  background: var(--ai-accent);
+  box-shadow: 0 0 8px var(--ai-accent);
+}
+
+/* ---- story beats ---------------------------------------------------------- */
+#story {
+  position: relative;
+  z-index: 10;
+}
+
+.beat {
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(16px, 7vw, 110px);
+  pointer-events: none;
+}
+.beat > * {
+  max-width: 34rem;
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease,
+    filter 0.9s ease;
+}
+.beat.in > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.beat.in > *:nth-child(2) { transition-delay: 0.12s; }
+.beat.in > *:nth-child(3) { transition-delay: 0.24s; }
+.beat.in > *:nth-child(4) { transition-delay: 0.5s; }
+
+.beat-right {
+  align-items: flex-end;
+  text-align: right;
+}
+.beat-hero {
   align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
+  text-align: center;
+}
+.beat-hero > * {
+  max-width: 44rem;
+}
+.beat-end {
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 12vh;
+}
+
+.eyebrow {
+  margin: 0 0 18px;
   font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--muted);
-  animation: hint-fade 2.4s ease-in-out infinite;
-}
-
-.scroll-hint:hover {
-  color: var(--ink-soft);
-}
-
-.scroll-hint-line {
-  width: 1px;
-  height: 28px;
-  background: linear-gradient(to bottom, var(--muted), transparent);
-}
-
-/* Sits below the corner readouts AND .hero-header's genre label — both now
-   own the top-of-hero real estate, so the rare case of this actually
-   showing (iOS, permission not yet granted) needs to clear both rather
-   than sit above them. Narrower than a full-width span too, so it doesn't
-   reach sideways into the corner readout text on narrow viewports. */
-.tilt-enable-btn {
-  position: absolute;
-  top: clamp(130px, 20vh, 190px);
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: min(85vw, 420px);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-align: center;
-  color: var(--ink-soft);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 10px 16px;
-  cursor: pointer;
-}
-
-.tilt-enable-btn:hover {
-  border-color: var(--ai-accent);
-  color: var(--ink);
-}
-
-.tilt-enable-btn-denied {
-  color: #d9704d;
-  border-color: #d9704d;
-  cursor: default;
-  white-space: normal;
-  line-height: 1.5;
-}
-
-.tilt-enable-btn-denied:hover {
-  border-color: #d9704d;
-  color: #d9704d;
-}
-
-@keyframes hint-fade {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-
-/* ---------- hero header (genre label only, above the logo) -------------- */
-
-.hero-header {
-  position: absolute;
-  top: clamp(90px, 14vh, 160px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(92vw, 640px);
-  text-align: center;
-}
-
-.genre-label {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.title {
+  position: relative;
   margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 11vw, 8rem);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow:
+    0 0 24px rgba(180, 127, 227, 0.45),
+    0 0 2px rgba(234, 231, 222, 0.8);
+  animation: title-flicker 7s infinite;
 }
-
-@media (max-width: 640px) {
-  .hero-header {
-    top: clamp(72px, 12vh, 120px);
-  }
-}
-
-/* ---------- terminal readouts (flavor text, verbatim from the game's own
-   TerminalReadouts array in DesktopShell.cs — same machine, not a prop
-   invented for the site) ---------------------------------------------- */
-
-.terminal-readouts {
+.title::before,
+.title::after {
+  content: attr(data-text);
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  opacity: 0.7;
+}
+.title::before {
+  color: #ff3b6b;
+  transform: translateX(-2px);
+  clip-path: inset(0 0 62% 0);
+  animation: tear-a 3.7s infinite steps(1);
+  mix-blend-mode: screen;
+}
+.title::after {
+  color: #3bd3ff;
+  transform: translateX(2px);
+  clip-path: inset(58% 0 0 0);
+  animation: tear-b 4.3s infinite steps(1);
+  mix-blend-mode: screen;
+}
+@keyframes title-flicker {
+  0%, 18%, 20%, 63%, 65%, 100% { opacity: 1; }
+  19% { opacity: 0.35; }
+  64% { opacity: 0.6; }
+}
+@keyframes tear-a {
+  0%, 88%, 100% { transform: translateX(-2px); clip-path: inset(0 0 62% 0); }
+  90% { transform: translateX(-14px); clip-path: inset(22% 0 55% 0); }
+  93% { transform: translateX(9px); clip-path: inset(70% 0 8% 0); }
+}
+@keyframes tear-b {
+  0%, 80%, 100% { transform: translateX(2px); clip-path: inset(58% 0 0 0); }
+  82% { transform: translateX(16px); clip-path: inset(40% 0 44% 0); }
+  85% { transform: translateX(-7px); clip-path: inset(10% 0 80% 0); }
 }
 
-.readout {
-  position: absolute;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.05em;
+.lede {
+  margin: 28px auto 0;
+  font-size: clamp(14px, 1.6vw, 17px);
   line-height: 1.7;
-  color: var(--muted);
-  /* Matches the game's own TerminalReadoutMaxOpacity — secondary/ambient
-     dressing, never competing with the logo for attention. */
-  opacity: 0.5;
+  color: var(--ink-soft);
 }
 
-.readout-top-left {
-  left: 28px;
-  top: 28px;
-  text-align: left;
-}
-
-.readout-top-right {
-  right: 28px;
-  top: 28px;
-  text-align: right;
-}
-
-.readout-mid-left {
-  left: 28px;
-  top: 50%;
-  transform: translateY(-50%);
-  text-align: left;
-}
-
-.readout-mid-right {
-  right: 28px;
-  top: 50%;
-  transform: translateY(-50%);
-  text-align: right;
-}
-
-@media (max-width: 640px) {
-  .readout {
-    font-size: 10px;
-  }
-  .readout-top-left,
-  .readout-top-right {
-    top: 16px;
-  }
-  /* The mid-anchored pair sits right where the logo itself spans on a
-     narrow portrait screen (it fills most of the viewport width there) —
-     hidden rather than fighting the glyphs for the same real estate. */
-  .readout-mid-left,
-  .readout-mid-right {
-    display: none;
-  }
-}
-
-/* ---------- trailer section (title / wishlist CTA / video) -------------- */
-
-.trailer-section {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 100px 32px 140px;
-  text-align: center;
-}
-
-.wishlist-title {
-  font-family: var(--mono);
-  font-size: clamp(20px, 3.2vw, 32px);
-  letter-spacing: 0.08em;
+.scroll-cue {
+  margin-top: 9vh;
+  font-size: 11px;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--ai-accent);
-  margin: 0 0 28px;
+  color: var(--muted);
+}
+.scroll-cue span {
+  display: inline-block;
+  animation: bob 2.2s ease-in-out infinite;
+}
+@keyframes bob {
+  50% { transform: translateY(6px); }
 }
 
-.btn-wishlist {
+.day {
+  margin: 0 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--ai-accent);
+}
+.day-alert {
+  color: var(--alert);
+  text-shadow: 0 0 12px rgba(227, 82, 74, 0.6);
+}
+
+.beat h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4.2vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9);
+}
+.beat p:not(.day):not(.eyebrow) {
+  font-size: clamp(14px, 1.5vw, 16px);
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.95);
+}
+.beat em {
+  color: var(--ink);
+  font-style: normal;
+}
+.redacted {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0 4px;
+}
+
+/* ---- CTA ----------------------------------------------------------------- */
+.cta {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14vh clamp(16px, 5vw, 60px) 10vh;
+  background: linear-gradient(to bottom, rgba(5, 5, 6, 0) 0%, rgba(5, 5, 6, 0.92) 22%, var(--bg) 40%);
+}
+.cta-title {
+  margin: 0 0 34px;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 5vw, 3.6rem);
+  letter-spacing: 0.04em;
+}
+.cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 56px;
+}
+.btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  padding: 14px 22px;
   font-family: var(--mono);
-  font-size: 14px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
-  /* White text + the Steam icon left unfiltered (white, per Steam's own
-     brand guideline) — needs a dark-enough fill behind it for contrast,
-     so this is a deeper violet rather than the light --ai-accent used for
-     borders/text elsewhere. */
   color: var(--ink);
-  background: #5c3d8a;
-  border: 1px solid #7a56b3;
-  border-radius: 4px;
-  padding: 13px 22px;
-  margin: 0 0 48px;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-
-.btn-wishlist:hover {
-  background: #6d49a0;
-  transform: translateY(-1px);
-}
-
-.video-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6);
+  background: rgba(15, 16, 18, 0.7);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
 }
-
+.btn img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.btn:hover,
+.btn:focus-visible {
+  border-color: var(--ai-accent);
+  box-shadow:
+    0 0 24px rgba(180, 127, 227, 0.35),
+    inset 0 0 12px rgba(180, 127, 227, 0.15);
+  outline: none;
+}
+.btn-primary {
+  border-color: rgba(180, 127, 227, 0.6);
+}
+.video-frame {
+  width: min(960px, 100%);
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  background: #000;
+  box-shadow: 0 0 80px rgba(180, 127, 227, 0.12);
+}
 .video-frame iframe {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
+  display: block;
+}
+.footnote {
+  margin-top: 40px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ---- ghost cursor (Friday: "Let Go") -------------------------------------- */
+#ghost-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+body.hijacked #ghost-cursor {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .hud-left {
+    max-width: 60vw;
+  }
+  .beat-right {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .beat {
+    justify-content: flex-end;
+    padding-bottom: 14vh;
+  }
+  .beat-hero {
+    justify-content: center;
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .title::before,
+  .title::after,
+  .scroll-cue span {
+    animation: none;
+  }
+}
+
+/* ---- in-game ASCII banner as the title --- -------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ascii-title {
+  margin: 0;
+  /* 60 columns must fit: ~0.5em per mono cell */
+  font-family: var(--mono);
+  font-size: min(calc(80vw / 31), 18px);
+  line-height: 1.05;
+  letter-spacing: 0;
+  color: var(--ink);
+  text-shadow: 0 0 10px rgba(234, 231, 222, 0.35);
+  user-select: none;
+}
+.beat-hero > .ascii-title {
+  max-width: none;
+}
+.ascii-row {
+  display: block;
+  white-space: pre;
+}
+.ascii-cell.glitch {
+  color: var(--ai-accent);
+  text-shadow: 0 0 12px rgba(180, 127, 227, 0.8);
+}
+.beat-hero {
+  background: radial-gradient(ellipse 58% 34% at 50% 46%, rgba(5, 5, 6, 0.82) 0%, rgba(5, 5, 6, 0.5) 55%, transparent 100%);
 }
