@@ -121,6 +121,20 @@ soundBtn.addEventListener("click", async () => {
   soundBtn.textContent = on ? "[ SOUND: ON ]" : "[ SOUND: OFF ]";
 });
 
+// CORVALE // FLOOR 7: a fast rewind to the start, whatever the distance
+document.getElementById("to-top").addEventListener("click", (e) => {
+  e.preventDefault();
+  const from = window.scrollY;
+  if (reducedMotion || from === 0) return window.scrollTo(0, 0);
+  const start = performance.now();
+  const dur = 700;
+  (function step(now) {
+    const k = Math.min(1, (now - start) / dur);
+    window.scrollTo(0, from * (1 - (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(step);
+  })(start);
+});
+
 const railFill = document.getElementById("rail-fill");
 const ghost = document.getElementById("ghost-cursor");
 
