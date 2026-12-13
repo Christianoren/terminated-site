@@ -121,6 +121,20 @@ soundBtn.addEventListener("click", async () => {
   soundBtn.textContent = on ? "[ SOUND: ON ]" : "[ SOUND: OFF ]";
 });
 
+// the trailer has its own audio: switch the ambience off when it starts playing
+window.onYouTubeIframeAPIReady = () => {
+  new window.YT.Player("trailer-player", {
+    events: {
+      onStateChange: (e) => {
+        if (e.data === window.YT.PlayerState.PLAYING && soundBtn.getAttribute("aria-pressed") === "true") soundBtn.click();
+      },
+    },
+  });
+};
+const ytApi = document.createElement("script");
+ytApi.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(ytApi);
+
 // CORVALE // FLOOR 7: a fast rewind to the start, whatever the distance
 document.getElementById("to-top").addEventListener("click", (e) => {
   e.preventDefault();
